@@ -64,7 +64,7 @@ function BriefFields({ initialInterest = "" }: { initialInterest?: string }) {
         </label>
         {isPilot && (
           <p id="pilot-guidance" className="mt-2 text-sm text-neutral-600">
-            Describe the report, how often you review it and a calculation you check.
+            Describe your reporting process, any on-premises LLM and one calculation you check.
             Leave out confidential figures and personal records.
           </p>
         )}

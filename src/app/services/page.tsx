@@ -95,7 +95,7 @@ export default function ServicesPage() {
             </Link>
             <Link href="/institutional-data-platforms" className="inline-flex items-center gap-5 border border-jungle px-6 py-3.5 text-sm font-semibold text-jungle">Institutional Data Platforms <span aria-hidden>↗</span></Link>
             <Link href="/pressureml" className="inline-flex items-center gap-5 border border-jungle px-6 py-3.5 text-sm font-semibold text-jungle hover:bg-jungle hover:text-white">
-              PressureML Verify pilot <span aria-hidden>↗</span>
+              PressureML Verify <span aria-hidden>↗</span>
             </Link>
           </div>
         </div>
