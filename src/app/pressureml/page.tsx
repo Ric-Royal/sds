@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import PdfChecker from "./PdfChecker";
 import ReviewReceipt from "./ReviewReceipt";
-
-const title = "PressureML Verify | Financial report checks";
+const title = "PressureML Verify | PDF and on-premises report checks";
 const description =
-  "Check figures in AI-drafted reports against approved records. See the source, calculation and reason for each correction in a supervised SDS pilot.";
+  "Check PDF totals and spot conflicting figures in your browser. Download a review or discuss a private pilot alongside your local LLM.";
 const pilotLink = "/contact/?interest=pressureml#brief";
 const shareImage = "/pressureml-verify.png";
 
@@ -23,128 +23,117 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description, images: [shareImage] },
 };
 
-const pilotSteps = [
-  {
-    title: "Agree on the source",
-    detail: "Choose a recurring report, such as a monthly board pack. Your finance team approves the table, version, periods, units and rules for the figures you want to check.",
-  },
-  {
-    title: "Review each figure",
-    detail: "Verify recalculates each agreed figure independently. A receipt shows the source row, the working and a recommendation to keep, correct or hold the figure. Your reviewer decides what goes into the report.",
-  },
-  {
-    title: "Compare the results",
-    detail: "SDS runs the pilot alongside your usual checks. You get a comparison of review time, errors and unnecessary holds so you can decide whether to expand.",
-  },
-];
-
 const questions = [
-  {
-    question: "Which calculations can we try?",
-    answer: "Start with a calculation your team repeats every month. Examples include revenue growth, operating margins and currency conversions. For a conversion, we agree on the rate source, effective date and currency units before checking the draft.",
-  },
-  {
-    question: "We already use spreadsheets. What does Verify add?",
-    answer: "Your formulas may already give the right answer. Verify brings the draft figure, the source row and the calculation together so a reviewer can investigate a mismatch without retracing the report author’s steps. The pilot tests whether that helps your team.",
-  },
-  {
-    question: "Can Verify check the whole narrative?",
-    answer: "Verify covers agreed calculations and fields. A sales ledger can show how much revenue rose. It cannot establish whether a new campaign caused the increase. Your team reviews explanations and signs off on the final report.",
-  },
-  {
-    question: "What do we need to start?",
-    answer: "For the first conversation, describe your report and one recurring check. Keep confidential data out of the enquiry. Before any pilot, we agree on data access, usage rights and an approved environment with you. Verify is a supervised research pilot with no automatic publishing.",
-  },
+  [
+    "Who chooses the formula and writes the code?",
+    "SDS writes each calculation once. The browser uses rules to recognise patterns, such as a Total row under an aligned column. For a percentage change, it subtracts the starting value from the final value, divides by the starting value and multiplies by 100. Nobody writes a script for your PDF.",
+  ],
+  [
+    "What can the browser check?",
+    "It looks for selected English-language patterns in selectable text. These include column totals, changes phrased like “rose by 15% from 80 to 92”, some currency breakdowns and repeated labels like “2025 revenue: KES 500” on different pages. A conflict means the figures deserve a closer look. They may cover different populations or reporting periods.",
+  ],
+  [
+    "What can it miss?",
+    "Scans, charts, complex tables, unusual wording and changes in units can be missed or misread. A match only means the extracted numbers agree under the selected rule. A PDF alone cannot establish that a source ledger is accurate or explain why revenue rose.",
+  ],
+  [
+    "Where does my PDF go?",
+    "The browser opens the file and creates the review on your device. The checker sends no document content to SDS or an AI provider. Clear the review when you finish. Any report you download stays in your downloads folder.",
+  ],
+  [
+    "How would our local language model fit in?",
+    "In a private pilot, your model could identify a claim and suggest the source fields and an approved formula. A separate calculator would check the figures. Your team would define the records, permitted calculations and cases that require sign-off. The public checker runs independently of your systems.",
+  ],
 ];
 
 export default function PressureMLPage() {
   return (
     <>
-      <section className="system-grid border-b border-slate-dark bg-slate-dark text-white">
-        <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-5 py-14 sm:py-20 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:px-8 lg:py-24">
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-wider text-signal sm:text-[11px] sm:tracking-[0.14em]">
-              Finance &amp; reporting <span className="sm:mx-3">/</span> Supervised pilot
+      <section className="system-grid bg-slate-dark text-white">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 py-12 sm:py-20 lg:grid-cols-[1.06fr_1fr] lg:gap-16 lg:px-8 lg:py-24">
+          <div className="min-w-0">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-signal">
+              Document review &nbsp; / &nbsp; Public beta
             </p>
-            <h1 className="mt-7 text-[clamp(3rem,15.5vw,7.5rem)] font-semibold leading-[0.9] tracking-[-0.055em] lg:text-[clamp(5rem,8.4vw,7.5rem)]">
+            <h1 className="mt-6 text-[clamp(3rem,14vw,6.8rem)] font-semibold leading-[0.9] tracking-[-0.06em] lg:text-[clamp(4rem,7.5vw,6.8rem)]">
               PressureML <span className="block text-signal">Verify</span>
             </h1>
-            <p className="mt-8 text-2xl font-semibold leading-tight tracking-[-0.035em] text-balance sm:text-3xl">
-              Check the figures before you sign off.
+            <p className="mt-7 max-w-lg text-2xl font-semibold leading-tight tracking-tight text-balance sm:text-3xl">
+              Catch conflicting figures before you publish.
             </p>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-neutral-300 sm:text-lg">
-              PressureML Verify recalculates figures in AI-drafted reports using
-              records your finance team approves. Review the source, the calculation
-              and the reason for each suggested change.
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-neutral-300 sm:text-lg">
+              Choose a PDF to check selected totals, percentage changes and repeated figures. Download a
+              report with page references and the calculations behind each finding.
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-4 sm:gap-7">
-              <Link href={pilotLink} className="inline-flex items-center gap-3 bg-signal px-4 py-4 text-xs font-bold uppercase tracking-wider text-slate-dark transition-colors hover:bg-white sm:gap-10 sm:px-5 sm:tracking-widest">
-                Discuss a pilot <span aria-hidden>↗</span>
+            <a
+              href="#on-premises"
+              className="mt-7 inline-block border-b border-signal pb-1 text-sm font-semibold text-signal"
+            >
+              Explore an on-premises LLM pilot ↓
+            </a>
+          </div>
+          <PdfChecker />
+        </div>
+      </section>
+      <section className="border-b border-neutral-300 bg-neutral-50">
+        <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-16 sm:py-20 lg:grid-cols-12 lg:px-8">
+          <h2 className="text-4xl font-semibold leading-none tracking-[-0.05em] sm:text-5xl lg:col-span-5">
+            How the checks work
+          </h2>
+          <div className="border-t border-jungle lg:col-span-7">
+            {questions.map(([q, a]) => (
+              <details key={q} className="group border-b border-neutral-300">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-6 text-lg font-semibold tracking-tight hover:text-jungle">
+                  {q}
+                  <span aria-hidden className="text-2xl font-normal text-jungle group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="max-w-2xl pb-6 leading-relaxed text-neutral-600">{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section id="on-premises" className="scroll-mt-16 bg-slate-dark text-white">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-12 px-5 py-16 sm:py-24 lg:grid-cols-2 lg:px-8">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-signal">
+              For organisations &nbsp; / &nbsp; On-premises pilot
+            </p>
+            <h2 className="mt-5 max-w-xl text-4xl font-semibold leading-[1.05] tracking-[-0.05em] sm:text-5xl">
+              Check your local LLM’s drafts against your own records.
+            </h2>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-neutral-300">
+              If your organisation hosts its own language model, SDS can scope a private pilot inside your
+              environment. Start with one recurring report, such as a monthly board pack, and the records your
+              team trusts.
+            </p>
+            <p className="mt-4 max-w-xl leading-relaxed text-neutral-300">
+              We agree which formulas to allow, show reviewers where each figure came from and flag missing
+              evidence for sign-off. Measure time saved, discrepancies found and false alarms alongside your
+              current process.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-6">
+              <Link
+                href={pilotLink}
+                className="bg-signal px-5 py-4 text-sm font-bold text-slate-dark hover:bg-white"
+              >
+                Discuss an on-premises pilot ↗
               </Link>
-              <a href="/pressureml-verify-brief.pdf" download className="inline-flex items-center gap-2 border-b border-white/50 py-2 text-xs font-semibold uppercase tracking-wider hover:text-signal sm:gap-3 sm:tracking-widest">
-                Pilot brief (PDF) <span aria-hidden>↓</span>
+              <a
+                href="/pressureml-verify-brief.pdf"
+                download
+                className="border-b border-white/60 py-1 text-sm font-semibold hover:text-signal"
+              >
+                Pilot brief (PDF) ↓
               </a>
             </div>
+            <p className="mt-4 text-sm text-neutral-300">
+              SDS quotes each pilot after reviewing scope and data access.
+            </p>
           </div>
           <ReviewReceipt />
-        </div>
-      </section>
-
-      <section className="border-b border-neutral-300 bg-neutral-50">
-        <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-16 sm:py-24 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-5">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-jungle">
-              How the pilot works
-            </p>
-            <h2 className="mt-5 max-w-lg text-4xl font-semibold leading-[0.98] tracking-[-0.055em] sm:text-6xl">
-              Start with one recurring report.
-            </h2>
-          </div>
-          <ol className="border-t border-jungle lg:col-span-7">
-            {pilotSteps.map((step, index) => (
-              <li key={step.title} className="grid grid-cols-[auto_1fr] gap-5 border-b border-neutral-300 py-7 sm:gap-10">
-                <span aria-hidden className="pt-1 font-mono text-sm text-jungle">0{index + 1}</span>
-                <div>
-                  <h3 className="text-2xl font-semibold tracking-tight">{step.title}</h3>
-                  <p className="mt-2 max-w-2xl leading-relaxed text-neutral-600">{step.detail}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="mx-auto grid max-w-[1440px] gap-10 px-5 py-16 sm:py-24 lg:grid-cols-12 lg:px-8">
-        <h2 className="text-4xl font-semibold leading-none tracking-[-0.05em] sm:text-5xl lg:col-span-5">
-          Is it a fit?
-        </h2>
-        <div className="border-t border-neutral-300 lg:col-span-7">
-          {questions.map(({ question, answer }) => (
-            <details key={question} className="group border-b border-neutral-300">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-lg font-semibold tracking-tight hover:text-jungle [&::-webkit-details-marker]:hidden">
-                {question}
-                <span aria-hidden className="text-2xl font-normal leading-none text-jungle group-open:rotate-45">+</span>
-              </summary>
-              <p className="max-w-2xl pb-6 leading-relaxed text-neutral-600">{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section className="bg-signal">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-8 px-5 py-16 lg:px-8 lg:py-20">
-          <div>
-            <h2 className="text-4xl font-semibold leading-none tracking-[-0.05em] sm:text-5xl">
-              Which figure do you double-check?
-            </h2>
-            <p className="mt-5 max-w-xl leading-relaxed">
-              Tell us about the report and who reviews it. SDS will quote for a
-              pilot once we agree on scope, data access and usage rights.
-            </p>
-          </div>
-          <Link href={pilotLink} className="inline-flex items-center gap-12 bg-slate-dark px-6 py-4 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-jungle">
-            Discuss a pilot <span aria-hidden>↗</span>
-          </Link>
         </div>
       </section>
     </>
