@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 const sectors = [
   {
     title: "Financial Services & Compliance",
+    product: { href: "/pressureml", label: "Check report figures with PressureML Verify" },
     description:
       "Banks, fintechs, and financial institutions face growing regulatory pressure. SDS builds the analytics and compliance systems that help them meet obligations without drowning in manual processes.",
     capabilities: [
@@ -146,6 +147,11 @@ export default function SolutionsPage() {
                     </li>
                   ))}
                 </ul>
+                {sector.product && (
+                  <Link href={sector.product.href} className="mt-6 block border-t border-neutral-200 pt-4 text-sm font-semibold text-jungle hover:underline">
+                    {sector.product.label} <span aria-hidden>↗</span>
+                  </Link>
+                )}
               </div>
             </div>
           </div>

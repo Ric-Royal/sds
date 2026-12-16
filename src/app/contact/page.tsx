@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useRef, useState, type FormEvent } from "react";
 import { CUSTOMER_PORTAL, OPERATIONS_ORIGIN } from "@/lib/operations";
 import IntakeVerification from "@/components/IntakeVerification";
 
@@ -26,6 +27,69 @@ function field(formData: FormData, name: string) {
   return String(formData.get(name) ?? "").trim();
 }
 
+const pressureMLPilot = "PressureML Verify pilot";
+
+function BriefFields({ initialInterest = "" }: { initialInterest?: string }) {
+  const [interest, setInterest] = useState(initialInterest);
+  const isPilot = interest === pressureMLPilot;
+
+  return (
+    <>
+      <div>
+        <label htmlFor="interest" className="block text-sm font-medium text-foreground">
+          Where do you need help?
+        </label>
+        <select
+          id="interest"
+          name="interest"
+          value={interest}
+          onChange={(event) => setInterest(event.target.value)}
+          className="mt-2 block w-full border border-neutral-300 bg-white px-4 py-3 text-sm text-foreground focus:border-jungle focus:outline-none focus:ring-1 focus:ring-jungle"
+        >
+          <option value="">Select an area</option>
+          <option>Data analytics and BI</option>
+          <option>Managed analytics</option>
+          <option>Institutional data platforms</option>
+          <option>{pressureMLPilot}</option>
+          <option>Applied AI and NLP</option>
+          <option>Research and advisory</option>
+          <option>Risk and compliance</option>
+          <option>Not sure yet</option>
+        </select>
+      </div>
+
+      <div>
+        <label htmlFor="message" className="block text-sm font-medium text-foreground">
+          {isPilot ? "Which report would you like to check?" : "What decision, process, or risk needs to improve?"}
+        </label>
+        {isPilot && (
+          <p id="pilot-guidance" className="mt-2 text-sm text-neutral-600">
+            Describe the report, how often you review it and a calculation you check.
+            Leave out confidential figures and personal records.
+          </p>
+        )}
+        <textarea
+          id="message"
+          name="message"
+          aria-describedby={isPilot ? "pilot-guidance" : undefined}
+          rows={6}
+          required
+          className="mt-2 block w-full resize-none border border-neutral-300 bg-white px-4 py-3 text-sm text-foreground placeholder:text-neutral-400 focus:border-jungle focus:outline-none focus:ring-1 focus:ring-jungle"
+          placeholder={isPilot
+            ? "We check revenue growth in a monthly board report against our sales ledger."
+            : "Share the current situation, who needs the result, and what a useful outcome would look like."}
+        />
+      </div>
+    </>
+  );
+}
+
+function SelectedBriefFields() {
+  const params = useSearchParams();
+  const interest = params.get("interest") === "pressureml" ? pressureMLPilot : "";
+  return <BriefFields key={interest} initialInterest={interest} />;
+}
+
 export default function ContactPage() {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<{id:string;accessKey:string}|null>(null);
@@ -44,7 +108,7 @@ export default function ContactPage() {
     setSubmitting(true);setError("");
     try {
       const payload = {name,email,organisation,title:`${interest}: ${organisation === "Not provided" ? name : organisation}`,
-        service:interest === "Research and advisory" ? "research-report" : interest === "Risk and compliance" ? "governance-review" : ["Applied AI and NLP", "Institutional data platforms"].includes(interest) ? "system-build" : "analytics-plan",
+        service:interest === "Research and advisory" ? "research-report" : interest === "Risk and compliance" ? "governance-review" : ["Applied AI and NLP", "Institutional data platforms", pressureMLPilot].includes(interest) ? "system-build" : "analytics-plan",
         brief:message,consent:formData.get("consent")==="on"};
       const fingerprint = JSON.stringify(payload);
       if (submission.current?.fingerprint !== fingerprint) submission.current = {fingerprint,key:crypto.randomUUID()};
@@ -80,7 +144,7 @@ export default function ContactPage() {
 
       <section className="bg-neutral-50 py-20 sm:py-24">
         <div className="mx-auto grid max-w-[1440px] gap-12 px-5 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-7">
+          <div id="brief" className="scroll-mt-24 lg:col-span-7">
             <div className="mb-8 border-b border-neutral-300 pb-5">
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-jungle">
                 Project brief
@@ -133,39 +197,9 @@ export default function ContactPage() {
                 />
               </div>
 
-              <div>
-                <label htmlFor="interest" className="block text-sm font-medium text-foreground">
-                  Where do you need help?
-                </label>
-                <select
-                  id="interest"
-                  name="interest"
-                  className="mt-2 block w-full border border-neutral-300 bg-white px-4 py-3 text-sm text-foreground focus:border-jungle focus:outline-none focus:ring-1 focus:ring-jungle"
-                >
-                  <option value="">Select an area</option>
-                  <option value="Data analytics and BI">Data analytics and BI</option>
-                  <option value="Managed analytics">Managed analytics</option>
-                  <option value="Institutional data platforms">Institutional data platforms</option>
-                  <option value="Applied AI and NLP">Applied AI and NLP</option>
-                  <option value="Research and advisory">Research and advisory</option>
-                  <option value="Risk and compliance">Risk and compliance</option>
-                  <option value="Not sure yet">Not sure yet</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="message" className="block text-sm font-medium text-foreground">
-                  What decision, process, or risk needs to improve?
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  rows={6}
-                  required
-                  className="mt-2 block w-full resize-none border border-neutral-300 bg-white px-4 py-3 text-sm text-foreground placeholder:text-neutral-400 focus:border-jungle focus:outline-none focus:ring-1 focus:ring-jungle"
-                  placeholder="Share the current situation, who needs the result, and what a useful outcome would look like."
-                />
-              </div>
+              <Suspense fallback={<BriefFields />}>
+                <SelectedBriefFields />
+              </Suspense>
 
               <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
                 <button

@@ -88,13 +88,15 @@ export default function ServicesPage() {
               does this system need to support? From there, we design, build, and
               deliver.
             </p>
-            <Link
-              href="/managed-analytics"
-              className="mt-8 inline-flex items-center gap-5 border border-slate-dark bg-slate-dark px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-jungle"
-            >
+          </div>
+          <div className="mt-8 flex flex-wrap gap-4">
+            <Link href="/managed-analytics" className="inline-flex items-center gap-5 border border-slate-dark bg-slate-dark px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-jungle">
               Managed analytics plans <span aria-hidden>↗</span>
             </Link>
-            <Link href="/institutional-data-platforms" className="mt-4 inline-flex items-center gap-5 border border-jungle px-6 py-3.5 text-sm font-semibold text-jungle sm:ml-4">Institutional Data Platforms <span aria-hidden>↗</span></Link>
+            <Link href="/institutional-data-platforms" className="inline-flex items-center gap-5 border border-jungle px-6 py-3.5 text-sm font-semibold text-jungle">Institutional Data Platforms <span aria-hidden>↗</span></Link>
+            <Link href="/pressureml" className="inline-flex items-center gap-5 border border-jungle px-6 py-3.5 text-sm font-semibold text-jungle hover:bg-jungle hover:text-white">
+              PressureML Verify pilot <span aria-hidden>↗</span>
+            </Link>
           </div>
         </div>
       </section>

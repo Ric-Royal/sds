@@ -10,6 +10,7 @@ const navLinks = [
   { href: "/about", label: "About" },
   { href: "/services", label: "Services" },
   { href: "/solutions", label: "Solutions" },
+  { href: "/pressureml", label: "PressureML" },
   { href: "/work", label: "Work" },
   { href: "/insights", label: "Insights" },
   { href: "/contact", label: "Contact" },
@@ -35,7 +36,7 @@ export default function Navigation() {
           </span>
         </Link>
 
-        <div className="hidden items-center gap-6 md:flex">
+        <div className="hidden items-center gap-4 lg:flex xl:gap-6">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -53,15 +54,16 @@ export default function Navigation() {
 
         <Link
           href="/contact"
-          className="hidden border border-slate-dark bg-slate-dark px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:border-jungle hover:bg-jungle md:block"
+          className="hidden border border-slate-dark bg-slate-dark px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:border-jungle hover:bg-jungle xl:block"
         >
           Start a project ↗
         </Link>
         <a href={CUSTOMER_PORTAL} className="hidden text-xs font-semibold text-jungle lg:block">Client workspace ↗</a>
 
         <button
-          className="flex h-10 w-10 items-center justify-center border border-neutral-300 text-neutral-700 hover:border-jungle hover:text-jungle md:hidden"
+          className="flex h-10 w-10 items-center justify-center border border-neutral-300 text-neutral-700 hover:border-jungle hover:text-jungle lg:hidden"
           onClick={() => setMobileOpen(!mobileOpen)}
+          aria-expanded={mobileOpen}
           aria-label="Toggle menu"
         >
           {mobileOpen ? (
@@ -77,7 +79,7 @@ export default function Navigation() {
       </nav>
 
       {mobileOpen && (
-        <div className="border-t border-neutral-300 bg-background px-5 py-5 md:hidden">
+        <div className="border-t border-neutral-300 bg-background px-5 py-5 lg:hidden">
           <div className="flex flex-col gap-1">
             {navLinks.map((link) => (
               <Link

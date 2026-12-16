@@ -7,7 +7,8 @@ const footerLinks = {
     { href: "/solutions", label: "Solutions" },
     { href: "/work", label: "Our Work" },
   ],
-  Resources: [
+  "Products & resources": [
+    { href: "/pressureml", label: "PressureML Verify" },
     { href: "/insights", label: "Insights" },
     { href: "/contact", label: "Contact" },
   ],
