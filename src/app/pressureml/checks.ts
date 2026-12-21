@@ -163,14 +163,15 @@ export function reviewPages(name: string, pages: Fragment[][]): Review {
       const a = decimal(x),
         b = decimal(y);
       if (!a.isPositive() || a.isZero()) continue;
-      const stated = decimal(rate).times(/decreased|fell|declined/i.test(verb) ? -1 : 1);
+      const direction = /decreased|fell|declined/i.test(verb) ? -1 : 1;
+      const stated = decimal(rate).times(direction);
       const actual = b.minus(a).times(100).div(a);
       const places = rate.split(".")[1]?.length ?? 0;
       const shown = format(actual.toDecimalPlaces(Math.max(places, 2))) + "%";
       checks.push({
         page,
         title: "Percentage change",
-        status: stated.eq(actual.toDecimalPlaces(places)) ? "Match" : "Review",
+        status: b.cmp(a) === direction && stated.eq(actual.toDecimalPlaces(places)) ? "Match" : "Review",
         printed: format(stated) + "%",
         expected: shown,
         evidence: `${m[0].trim()} · (${y} - ${x}) / ${x} × 100 = ${shown}`,
