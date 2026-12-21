@@ -91,3 +91,56 @@ test("unsupported pages do not become successful checks", () => {
   assert.deepEqual(result.unreadable, [1]);
   assert.deepEqual(result.checks, []);
 });
+
+for (const [caption, status] of [
+  [
+    "Average rent fell by 0% from 4,238.37 to 4,242.11.",
+    "Review"
+  ],
+  [
+    "Average rent rose by 0% from 4,238.37 to 4,242.11.",
+    "Match"
+  ],
+  [
+    "Fuel fell by 0.0% from 227.85 to 227.85.",
+    "Review"
+  ],
+  [
+    "Onions fell by 0.82% from 122.37 to 123.37.",
+    "Review"
+  ],
+  [
+    "Onions rose by 0.8% from 122.37 to 123.37.",
+    "Match"
+  ],
+  [
+    "Prices rose by 0.00% from 100 to 99.998.",
+    "Review"
+  ],
+  [
+    "Prices fell by 0.00% from 100 to 99.998.",
+    "Match"
+  ],
+  [
+    "Prices rose by 0.5% from 100 to 99.5.",
+    "Review"
+  ],
+  [
+    "Prices fell by 0.5% from 100 to 99.5.",
+    "Match"
+  ],
+  [
+    "Prices rose by 50% from 20 to 30.",
+    "Match"
+  ],
+  [
+    "Prices rose by 1% from 100 to 100.",
+    "Review"
+  ]
+]) {
+  test(caption, () => {
+    const result = check(page(caption));
+    assert.equal(result.length, 1);
+    assert.equal(result[0].status, status);
+  });
+}
