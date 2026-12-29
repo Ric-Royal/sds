@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import AgentTrace from "./AgentTrace";
 import PdfChecker from "./PdfChecker";
 import ReviewReceipt from "./ReviewReceipt";
-const title = "PressureML Verify | PDF and on-premises report checks";
+const title = "PressureML Verify | AI agent oversight and PDF checks";
 const description =
-  "Check PDF totals and spot conflicting figures in your browser. Download a review or discuss a private pilot alongside your local LLM.";
+  "Check an AI agent’s sources, calculations and stated reasons before acting. Try a review example, check a PDF locally or request a private pilot.";
 const pilotLink = "/contact/?interest=pressureml#brief";
 const shareImage = "/pressureml-verify.png";
 
@@ -46,31 +47,145 @@ const questions = [
   ],
 ];
 
+const plans = [
+  ["Free", "$0", "Try the browser PDF checker and agent replay."],
+  ["Personal", "$9", "Check individual drafts and citations."],
+  ["Pro", "$29", "Review recurring reports and chart data."],
+  ["Developer", "$79", "Add checks to your own agent workflow."],
+  ["Business", "$299", "Coordinate review across a team."],
+  ["Enterprise", "$1,500+", "Scope private deployment and review rules."],
+];
+
+const wrapper = "mx-auto max-w-[1440px] px-5 lg:px-8";
+const eyebrow = "font-mono text-[11px] font-bold uppercase tracking-[0.15em]";
+const heading = "text-4xl font-semibold leading-[1.04] tracking-[-0.05em] sm:text-5xl";
+const primary = "inline-flex items-center gap-4 bg-signal px-5 py-4 text-sm font-bold text-slate-dark hover:bg-white";
+const underlined = "border-b border-current pb-1 text-sm font-semibold hover:text-signal";
+
 export default function PressureMLPage() {
   return (
     <>
       <section className="system-grid bg-slate-dark text-white">
-        <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 py-12 sm:py-20 lg:grid-cols-[1.06fr_1fr] lg:gap-16 lg:px-8 lg:py-24">
+        <div className={wrapper + " grid items-start gap-10 py-12 sm:py-16 lg:grid-cols-[1fr_1fr] lg:gap-14 lg:py-20"}>
           <div className="min-w-0">
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-signal">
-              Document review &nbsp; / &nbsp; Public beta
-            </p>
-            <h1 className="mt-6 text-[clamp(3rem,14vw,6.8rem)] font-semibold leading-[0.9] tracking-[-0.06em] lg:text-[clamp(4rem,7.5vw,6.8rem)]">
+            <p className={eyebrow + " text-signal"}>AI agent oversight &nbsp; / &nbsp; Private pilot</p>
+            <h1 className="mt-6 text-[clamp(2.75rem,13.5vw,6.5rem)] font-semibold leading-[0.9] tracking-[-0.065em] lg:text-[clamp(4rem,7.5vw,6.5rem)]">
               PressureML <span className="block text-signal">Verify</span>
             </h1>
             <p className="mt-7 max-w-lg text-2xl font-semibold leading-tight tracking-tight text-balance sm:text-3xl">
-              Catch conflicting figures before you publish.
+              Catch a wrong turn before your AI agent acts on it.
             </p>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-neutral-300 sm:text-lg">
-              Choose a PDF to check selected totals, percentage changes and repeated figures. Download a
-              report with page references and the calculations behind each finding.
+              A real citation can point to the wrong month. A correct total can lead to the wrong conclusion.
+              Check the evidence as your agent works and see which step needs a second look.
             </p>
-            <a
-              href="#on-premises"
-              className="mt-7 inline-block border-b border-signal pb-1 text-sm font-semibold text-signal"
-            >
-              Explore an on-premises LLM pilot ↓
-            </a>
+            <div className="mt-7 flex flex-wrap items-center gap-5 sm:gap-7">
+              <Link href={pilotLink} className={primary}>Request a pilot <span aria-hidden="true">↗</span></Link>
+              <a href="#pdf" className={underlined}>Check a PDF for free ↓</a>
+            </div>
+            <nav aria-label="PressureML sections" className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm text-neutral-300">
+              <a href="#integrations" className="hover:text-signal">ChatGPT &amp; Claude</a>
+              <a href="#plans" className="hover:text-signal">Plans</a>
+              <a href="#on-premises" className="hover:text-signal">On-premises</a>
+              <a href="#support" className="hover:text-signal">Support</a>
+            </nav>
+          </div>
+          <div className="min-w-0">
+            <AgentTrace />
+            <p className="mt-3 text-sm leading-relaxed text-neutral-300">
+              Try the four checks in this monthly sales report. The example runs in your browser without a connected agent.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="integrations" className="scroll-mt-16 bg-neutral-50">
+        <div className={wrapper + " grid gap-9 py-14 sm:py-20 lg:grid-cols-12 lg:gap-14"}>
+          <div className="lg:col-span-5">
+            <p className={eyebrow + " text-jungle"}>Live checks &nbsp; / &nbsp; Pilot scope</p>
+            <h2 className={heading + " mt-5 max-w-lg"}>What can an agent show its reviewer?</h2>
+            <p className="mt-5 max-w-lg leading-relaxed text-neutral-600">
+              Your application chooses which steps to share. PressureML can check a stated goal, a tool result,
+              a citation or a written justification. It cannot read private reasoning or watch other conversations.
+            </p>
+          </div>
+          <div className="border-t border-jungle lg:col-span-7">
+            {[
+              ["01", "Check relevance", "Compare the task with the action the agent proposes. Flag a missing reason, an unrelated step or a source that covers the wrong period."],
+              ["02", "Follow the evidence", "Match a claim to a source entry and repeat the calculation. For a chart, compare the values used to plot it with the source table. Supply the data behind the image."],
+              ["03", "Decide what happens next", "The host application can request a correction, gather another source or pause for a person to review. A check alone cannot block an action. Your application must enforce that decision."],
+            ].map(([number, title, copy]) => (
+              <div key={number} className="grid grid-cols-[2rem_1fr] gap-3 border-b border-neutral-300 py-5 sm:grid-cols-[3rem_1fr]">
+                <span className="mt-1 font-mono text-sm text-jungle">{number}</span>
+                <div>
+                  <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
+                  <p className="mt-2 leading-relaxed text-neutral-600">{copy}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="border-y border-neutral-300 bg-white">
+          <div className={wrapper + " grid gap-6 py-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-14"}>
+            <div>
+              <h3 className="text-2xl font-semibold tracking-tight">ChatGPT and Claude</h3>
+              <p className="mt-3 leading-relaxed text-neutral-600">
+                Ask SDS about private testing for your workspace. A plugin can package a skill that tells the
+                assistant when to check a claim. There is no public listing to install today.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-2xl font-semibold tracking-tight">Your own agents</h3>
+              <p className="mt-3 leading-relaxed text-neutral-600">
+                The Model Context Protocol (MCP) lets a compatible agent call a verification tool.
+                For continuous checks, connect the application at each step you want reviewed.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-2xl font-semibold tracking-tight">Start with one task</h3>
+              <p className="mt-3 leading-relaxed text-neutral-600">
+                Tell us which assistant you use, where the evidence lives and what could go wrong.
+                Keep customer data and credentials out of the enquiry.
+              </p>
+              <Link href={pilotLink} className="mt-4 inline-block border-b border-jungle font-semibold text-jungle hover:text-jungle-dark">
+                Discuss your workflow ↗
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="plans" className="scroll-mt-16">
+        <div className={wrapper + " py-14 sm:py-20"}>
+          <p className={eyebrow + " text-jungle"}>Proposed plans &nbsp; / &nbsp; USD per month</p>
+          <h2 className={heading + " mt-4"}>Plan for your workload.</h2>
+          <dl className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 xl:grid-cols-6">
+            {plans.map(([name, amount, copy]) => (
+              <div key={name} className="border-t border-jungle pt-4">
+                <dt className="font-semibold">{name}</dt>
+                <dd className="mt-2 text-3xl font-semibold tracking-[-0.05em] sm:text-4xl">{amount}</dd>
+                <dd className="mt-3 text-sm leading-relaxed text-neutral-600">{copy}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-8 max-w-4xl border-l-2 border-jungle pl-4 text-sm leading-relaxed text-neutral-700">
+            Prices and features are indicative. SDS quotes private pilots separately. Paystack billing is planned
+            for a separate account portal. This page takes no payments. Trying a check or requesting a pilot
+            creates no subscription or automatic charge.
+          </p>
+        </div>
+      </section>
+      <section id="pdf" className="system-grid scroll-mt-16 bg-slate-dark text-white">
+        <div className={wrapper + " grid items-center gap-10 py-14 lg:grid-cols-2 lg:gap-16 lg:py-20"}>
+          <div>
+            <p className={eyebrow + " text-signal"}>Free PDF checker &nbsp; / &nbsp; Public beta</p>
+            <h2 className={heading + " mt-5 max-w-xl"}>Check a report on this device.</h2>
+            <p className="mt-5 max-w-lg text-lg leading-relaxed text-neutral-300">
+              Choose a PDF to check selected totals, percentage changes and repeated figures.
+              Download the page references and calculations behind each finding.
+            </p>
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-neutral-300">
+              The PDF checker runs separately from the agent pilot. It needs selectable text and can miss charts,
+              scans and complex tables.
+            </p>
           </div>
           <PdfChecker />
         </div>
@@ -78,7 +193,7 @@ export default function PressureMLPage() {
       <section className="border-b border-neutral-300 bg-neutral-50">
         <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-16 sm:py-20 lg:grid-cols-12 lg:px-8">
           <h2 className="text-4xl font-semibold leading-none tracking-[-0.05em] sm:text-5xl lg:col-span-5">
-            How the checks work
+            How PDF checks work
           </h2>
           <div className="border-t border-jungle lg:col-span-7">
             {questions.map(([q, a]) => (
@@ -134,6 +249,22 @@ export default function PressureMLPage() {
             </p>
           </div>
           <ReviewReceipt />
+        </div>
+      </section>
+      <section id="support" className="scroll-mt-16 bg-neutral-50">
+        <div className={wrapper + " grid gap-7 py-12 lg:grid-cols-2 lg:items-center"}>
+          <div>
+            <h2 className="text-3xl font-semibold tracking-tight">PressureML support</h2>
+            <p className="mt-3 max-w-xl leading-relaxed text-neutral-600">
+              For product help or a security concern, email <a className="font-semibold text-jungle underline underline-offset-4" href="mailto:contact@datasds.org">contact@datasds.org</a>.
+              Describe the issue without attaching private documents or keys.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-6 text-sm font-semibold text-jungle underline underline-offset-4 lg:justify-end">
+            <Link href="/pressureml/privacy/">Privacy notice</Link>
+            <Link href="/pressureml/terms/">Terms of use</Link>
+            <a href="mailto:accounts@datasds.org">Billing enquiries ↗</a>
+          </div>
         </div>
       </section>
     </>
