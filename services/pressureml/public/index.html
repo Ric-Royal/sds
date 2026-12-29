@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Check percentage changes and percentage points with PressureML Verify. Connect an MCP client to check calculations and quotations.">
+  <title>PressureML Verify | SDS</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="https://datasds.org/" aria-label="SDS home"><span>S/</span>SDS</a>
+      <a href="#connect">Connect an agent</a>
+      <a href="https://datasds.org/pressureml/">PressureML on SDS ↗</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="name">
+      <div class="wrap grid">
+        <div>
+          <p class="label">Free tools &nbsp; / &nbsp; Hosted checks</p>
+          <h1 id="name">PressureML <span>Verify</span></h1>
+          <h2>Is that 5% or 5 percentage points?</h2>
+          <p class="lead">A rate that moves from 20% to 25% rises by 5 percentage points. Relative to its starting value, that’s a 25% increase.</p>
+          <p class="lead">Try the example with each unit, or enter your own figures.</p>
+        </div>
+        <form id="calculator" autocomplete="off" aria-labelledby="calc-title">
+          <div class="row">
+            <h2 id="calc-title">Check a reported change</h2>
+            <button type="reset" class="link">Reset example</button>
+          </div>
+          <noscript>Turn on JavaScript to check figures with the hosted service.</noscript>
+          <fieldset id="inputs" disabled>
+            <legend>Unit used in the report</legend>
+            <div class="units">
+              <label><input type="radio" name="unit" value="percent" checked><span>Percent (%)</span></label>
+              <label><input type="radio" name="unit" value="percentage_points"><span>Percentage points</span></label>
+            </div>
+            <div class="numbers">
+              <label>Before <span class="entry"><input id="before" required type="text" inputmode="decimal" value="20" spellcheck="false"><span class="rate" hidden>%</span></span></label>
+              <label>After <span class="entry"><input id="after" required type="text" inputmode="decimal" value="25" spellcheck="false"><span class="rate" hidden>%</span></span></label>
+              <label>Reported change <span class="entry"><input id="reported" required type="text" inputmode="decimal" value="5" spellcheck="false"><span id="suffix">%</span></span></label>
+            </div>
+            <p class="note">Enter numbers without symbols. Use a minus sign for a decrease.</p>
+            <button class="primary" id="submit" type="submit">Check change</button>
+          </fieldset>
+          <div id="result" role="status" aria-live="polite" aria-atomic="true" hidden>
+            <strong id="verdict"></strong>
+            <span id="explanation"></span>
+          </div>
+          <p class="note" id="sharing">Clicking “Check change” sends these figures and the unit to the SDS service on HostAfrica in South Africa. Keep sensitive information out of this form. <a href="https://datasds.org/pressureml/privacy/">Privacy notice</a></p>
+        </form>
+      </div>
+    </section>
+    <section id="connect" class="wrap grid" aria-labelledby="connect-title">
+      <div>
+        <p class="label">For developers &nbsp; / &nbsp; MCP</p>
+        <h2 id="connect-title">Connect an agent.</h2>
+        <p>Use this URL in a client that supports remote Model Context Protocol servers over Streamable HTTP. Your client controls when it calls a tool.</p>
+        <div class="copy">
+          <input aria-label="MCP server URL" id="endpoint" readonly type="text">
+          <button id="copy" type="button" disabled>Copy URL</button>
+        </div>
+        <p id="copy-status" class="note" role="status"></p>
+        <button class="link" id="test-mcp" type="button" disabled>Test the MCP connection</button>
+        <p id="test-status" class="note" role="status">Runs two built-in examples on this server. It does not send your form entries or connect an AI account.</p>
+        <p class="note">Using HTTP directly? POST a JSON object with <code>name</code> and <code>arguments</code> to <code>/v1/verify</code>. <a href="/v1/tools">View tool schemas</a>.</p>
+      </div>
+      <div>
+        <h3>Two read-only tools</h3>
+        <dl>
+          <dt><code>check_quote</code></dt>
+          <dd>Find an exact quotation in supplied passages and check the cited passage number. A wording match cannot prove the claim is true.</dd>
+          <dt><code>check_change</code></dt>
+          <dd>Compare a reported change with the result calculated from two values. The tool cannot verify the original figures.</dd>
+        </dl>
+        <p class="note">MCP calls send the selected text or numbers to HostAfrica in South Africa. Use only material you can share. Exclude passwords, personal details and confidential records.</p>
+      </div>
+    </section>
+    <section class="local" aria-labelledby="local-title">
+      <div class="wrap grid">
+        <div>
+          <p class="label">On your device</p>
+          <h2 id="local-title">Keep the source in your browser.</h2>
+          <p>These tools on the SDS website process your text or PDF locally. They do not send its contents to the hosted checker.</p>
+        </div>
+        <div class="links">
+          <a href="https://datasds.org/pressureml/#quote">Check a quotation <span aria-hidden="true">↗</span></a>
+          <a href="https://datasds.org/pressureml/#pdf">Check a PDF <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span>SDS · PressureML Verify</span><a href="https://datasds.org/pressureml/privacy/">Privacy</a><a href="https://datasds.org/pressureml/terms/">Terms</a></footer>
+</body>
+</html>
