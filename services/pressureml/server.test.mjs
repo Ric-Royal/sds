@@ -89,3 +89,29 @@ test("forward only validated arguments, never metadata, secrets or network error
   assert.equal(result.status,503);
   assert.doesNotMatch(await result.text(),/diagnostics/);
 });
+
+test("bounded reader pass uses Unicode ranges and preserves uncertain and unchecked claims",async t=>{
+  const response="📚 Library opened in May [1]. Other. Third. Fourth.";
+  const claims=[["R1",0,28],["R2",29,35],["R3",36,42],["R4",43,50]].map(([id,start,end])=>
+    ({id,start,end,section:"response",issues:[],status:"review"}));
+  const calls=[];
+  const server=makeServer(async(url,options)=>{
+    const request=JSON.parse(options.body);
+    if (request.name==="audit_response") return Response.json({check:"REVIEW",engine:"visible_review_v1",claims,findings:[],summary:{}});
+    calls.push(request.arguments.claim);
+    return Response.json({check:"REVIEW",engine:"claim_review_v1",candidate:calls.length===1?"contradict":"defer",evidence:[]});
+  });
+  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+  t.after(()=>server.close());
+  const post=sources=>fetch("http://127.0.0.1:"+server.address().port+"/v1/verify",{method:"POST",
+    headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"audit_response",arguments:{task:"When?",response,sources}})}).then(r=>r.json());
+  const data=await post(["The library opened in March."]);
+  assert.equal(calls[0],"📚 Library opened in May.");
+  assert.equal(data.claims[0].status,"hold");
+  assert.equal(data.summary.reader_checked,3);
+  assert.equal(data.summary.reader_remaining,1);
+  assert.equal(data.claims[3].assessment,undefined);
+  const empty=await post([]);
+  assert.equal(empty.summary.reader_checked,0);
+  assert.equal(calls.length,3);
+});

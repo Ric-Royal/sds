@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const release = "2.0.0";
+const release = "2.1.0";
 const protocols = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const numberPattern = "^-?[0-9]{1,18}(?:[.][0-9]{1,8})?$";
 const numeric = { type: "string", pattern: numberPattern, maxLength: 28 };
@@ -94,7 +94,44 @@ const bounded = (s,n,optional=false) => typeof s==="string" && (optional || s.tr
 function validList(lines,min) {
   return Array.isArray(lines) && lines.length>=min && lines.length<=8 && lines.every(s=>bounded(s,2000));
 }
-async function run({name,arguments:args},transport) {
+// Put a short deadline on the single inference lane. Unreviewed rows stay explicit.
+async function supplement(data,args,transport) {
+  const deadline=Date.now()+18000;
+  let completed=0,attempted=0;
+  const claims=data.claims;
+  const summary=data.summary??={};
+  const findings=data.findings;
+  for (const row of claims) {
+    if (!args.sources.length || attempted>=3 || Date.now()>=deadline) break;
+    if (!["response","justification"].includes(row.section) || !args[row.section]) continue;
+    const claim=Array.from(args[row.section]).slice(row.start,row.end).join("")
+      .replace(/\[\s*[Pp]?\d+(?:\s*,\s*[Pp]?\d+)*\s*\]/g," ")
+      .replace(/\s+/g," ").replace(/\s+([.,;!?])/g,"$1").trim();
+    if (!bounded(claim,450)) continue;
+    attempted++;
+    try {
+      const evaluation=await run({name:"assess_claim",arguments:{claim,excerpts:args.sources}},transport,
+                                 Math.max(1,deadline-Date.now()));
+      row.assessment=evaluation;
+      completed++;
+      if (evaluation.candidate==="contradict") {
+        if (row.status!=="hold") summary.hold_count=(summary.hold_count||0)+1;
+        row.status="hold";
+        (row.issues??=[]).push("reader_conflict");
+        if (findings.length<40) findings.push({claim_id:row.id,code:"reader_conflict",severity:"hold",
+          message:"The reader found a possible contradiction.",action:"Compare the claim with the indicated source before relying on it."});
+        else summary.findings_truncated=true;
+        summary.finding_count=(summary.finding_count||0)+1;
+      }
+    } catch { break; }
+  }
+  summary.reader_checked=completed;
+  summary.reader_remaining=claims.length-completed+(summary.omitted_count||0);
+  summary.reader_interrupted=attempted>completed;
+  data.limit=(data.limit||"")+" Deeper evidence checks cover only statements with an assessment. Use assess_claim for remaining claims. A suggestion cannot override a citation or logic issue.";
+  return data;
+}
+async function run({name,arguments:args},transport,timeout=25000) {
   if (name!=="audit_response" && name!=="assess_claim") return check({name,arguments:args});
   if (name==="audit_response") {
     const fields = ["task","response","sources"];
@@ -108,13 +145,13 @@ async function run({name,arguments:args},transport) {
   try {
     const result=await transport(readerURL,{method:"POST",credentials:"omit",redirect:"error",
       headers:{"content-type":"application/json"},body:JSON.stringify({name,arguments:args}),
-      signal:AbortSignal.timeout(45000)});
+      signal:AbortSignal.timeout(timeout)});
     if (result.ok) {
       const data=await result.json();
       if (data?.check==="REVIEW" && (name==="audit_response" ?
             data.engine==="visible_review_v1" && Array.isArray(data.claims) && Array.isArray(data.findings) :
             ["claim_review_v1","record_proof_v1"].includes(data.engine) && Array.isArray(data.evidence)))
-        return data;
+        return name==="audit_response" ? supplement(data,args,transport) : data;
     }
   } catch { /* Keep network errors and upstream content out of the response. */ }
   throw Object.assign(new Error("Reader busy or unavailable. No decision. Retry later."),{status:503});

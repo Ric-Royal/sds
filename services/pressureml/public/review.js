@@ -195,7 +195,24 @@
     item.append(text("summary",heading), text("p",words,"excerpt"));
     container.append(item);
   }
-  function deeper(card, raw, excerpts) {
+  function hasAssessment(data) {
+    return Boolean(data?.candidate && Array.isArray(data.evidence));
+  }
+  function showAssessment(output, data, excerpts) {
+    const comparison = document.createElement("div");
+    if (data.candidate === "contradict" || data.candidate === "defer") {
+      comparison.className = "issue";
+      comparison.dataset.tone = data.candidate === "contradict" ? "hold" : "review";
+    }
+    comparison.append(text("strong","Source comparison · " + data.candidate), text("p",data.reason));
+    output.replaceChildren(comparison);
+    for (const evidence of data.evidence) {
+      const i = /^P([1-8])$/.exec(evidence.locator)?.[1];
+      if (i && excerpts[i-1]) details(output,"[" + i + "] " + evidence.stance,excerpts[i-1]);
+    }
+    if (data.limit) output.append(text("p",data.limit,"note"));
+  }
+  function deeper(card, raw, excerpts, onChecked) {
     const claim = raw.replace(/\[\s*[Pp]?\d+(?:\s*,\s*[Pp]?\d+)*\s*\]/g," ")
       .replace(/\s+/g," ").replace(/\s+([.,;!?])/g,"$1").trim();
     if (!claim || !excerpts.length) return;
@@ -216,13 +233,10 @@
       try {
         const data = await call("assess_claim", {claim,excerpts});
         if (token !== revision) return;
-        if (!data.candidate || !Array.isArray(data.evidence)) throw new Error();
-        output.replaceChildren(text("strong","Reader suggestion · " + data.candidate), text("p",data.reason));
-        for (const evidence of data.evidence) {
-          const i = /^P([1-8])$/.exec(evidence.locator)?.[1];
-          if (i && excerpts[i-1]) details(output,"[" + i + "] " + evidence.stance,excerpts[i-1]);
-        }
-        output.append(text("p",data.limit,"note"));
+        if (!hasAssessment(data)) throw new Error();
+        showAssessment(output,data,excerpts);
+        button.remove();
+        onChecked();
       } catch {
         if (token === revision) output.textContent = "The reader could not complete this check. Retry later or inspect the passages manually.";
       } finally { button.disabled = false; }
@@ -241,6 +255,17 @@
     report.replaceChildren(text("p","Review findings · Human decision required","label"),
       text("h2",s.claim_count + " statements · " + s.hold_count + " on hold"),
       text("p",data.limit,"note"));
+    const total = claims.length + (s.omitted_count || 0);
+    let checked = claims.filter(row => hasAssessment(row.assessment)).length;
+    const coverage = document.createElement("p");
+    function showCoverage() {
+      const partial = checked < total;
+      coverage.className = partial ? "issue" : "note";
+      coverage.textContent = (partial ? "Limited coverage. " : "") + "Deeper checks completed for " +
+        checked + " of " + total + " statements. Source support alone cannot approve an answer.";
+    }
+    showCoverage();
+    report.append(coverage);
     if (s.omitted_count || s.findings_truncated) report.append(text("p",
       "Partial review. " + s.omitted_count + " statements skipped. Showing " + findings.length +
       " of " + s.finding_count + " findings. Review smaller sections.","issue"));
@@ -269,7 +294,13 @@
         if (args.sources[i-1]) details(card,title,args.sources[i-1]);
         else card.append(text("p",title + " · Passage missing","note"));
       }
-      deeper(card,raw,args.sources);
+      if (hasAssessment(row.assessment)) {
+        const comparison = document.createElement("div");
+        showAssessment(comparison,row.assessment,args.sources);
+        card.append(comparison);
+      } else {
+        deeper(card,raw,args.sources,() => { checked++; showCoverage(); });
+      }
       report.append(card);
     }
     report.hidden = false;
