@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const release = "2.1.0";
+const release = "2.1.1";
 const protocols = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const numberPattern = "^-?[0-9]{1,18}(?:[.][0-9]{1,8})?$";
 const numeric = { type: "string", pattern: numberPattern, maxLength: 28 };
@@ -40,17 +40,23 @@ function shape(o, keys) {
   return object(o) && Object.keys(o).length === keys.length && keys.every(k => Object.hasOwn(o,k));
 }
 const validText = s => typeof s === "string" && s.trim() && s.length <= 900 && [...s].length <= 450 &&
-  !/[\p{Cc}\p{Cs}]/u.test(s);
+  !/[\p{Cc}\p{Cs}]/u.test(s.replace(/[\n\r\t]/g,""));
 function checkQuote(a) {
   if (!shape(a, ["quote","excerpts","citation"]) || !validText(a.quote) || !Array.isArray(a.excerpts)
       || !a.excerpts.length || a.excerpts.length > 8 || !a.excerpts.every(validText)
       || !Number.isInteger(a.citation) || a.citation < 1 || a.citation > a.excerpts.length) {
-    throw new Error("Supply one quote, 1â€“8 passages of at most 450 characters each and a valid citation number.");
+    throw new Error("Supply one quote, 1Ã¢â‚¬â€œ8 passages of at most 450 characters each and a valid citation number.");
   }
   const positions = a.excerpts.flatMap((s,i) => s.includes(a.quote) ? [i+1] : []);
+  // Preserve the literal verdict. Separately flag OCR or PDF whitespace differences.
+  const flatten = text => text.trim().replace(/\s+/gu," ");
+  const layoutPositions = a.excerpts.flatMap((s,i) =>
+    !positions.includes(i+1) && flatten(s).includes(flatten(a.quote)) ? [i+1] : []);
   const found = positions.includes(a.citation);
   return { quote_status: found ? "exact" : positions.length ? "wrong_passage" : "not_verbatim",
     citation: a.citation, matching_positions: positions, hold_citation: !found,
+    ...(layoutPositions.length ? {possible_layout_matches:layoutPositions,
+      note:"Whitespace differs. Inspect the original page before quoting."} : {}),
     limit: "This checks exact wording only. Review the source, context and meaning separately." };
 }
 

@@ -115,3 +115,13 @@ test("bounded reader pass uses Unicode ranges and preserves uncertain and unchec
   assert.equal(empty.summary.reader_checked,0);
   assert.equal(calls.length,3);
 });
+
+test("multiline PDF excerpts are valid and layout-only matches remain on hold",()=>{
+  const passages=["The library opened in April.\nVisitors increased from 80 to 100.", "No causal test."];
+  const verify=(q,citation=2)=>check({name:"check_quote",arguments:{quote:q,excerpts:passages,citation}});
+  assert.equal(verify("Visitors increased from 80 to 100").quote_status,"wrong_passage");
+  assert.equal(verify("April.\nVisitors",1).hold_citation,false);
+  assert.equal(verify("April. Visitors",1).hold_citation,true);
+  assert.deepEqual(verify("April. Visitors",1).possible_layout_matches,[1]);
+  assert.throws(()=>verify("April.\x00Visitors",1));
+});

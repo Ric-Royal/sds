@@ -117,9 +117,9 @@ testMcp.addEventListener("click", async () => {
     if (hello.protocolVersion !== version) throw new Error();
     await rpc(undefined, "notifications/initialized", {});
     const catalog = await rpc(2, "tools/list", {});
-    if (!["check_quote", "check_change"].every(name => catalog.tools.some(t => t.name === name))) throw new Error();
+    if (!["check_quote", "check_change", "audit_response", "assess_claim"].every(name => catalog.tools.some(t => t.name === name))) throw new Error();
     const a = await rpc(3, "tools/call", {name:"check_quote", arguments:{
-      quote:"rose by 25%", excerpts:["No change.", "The rate rose by 25%."], citation:1 }});
+      quote:"rose by 25%", excerpts:["No change.", "Summary\nThe rate rose by 25%."], citation:1 }});
     const b = await rpc(4, "tools/call", {name:"check_change", arguments:{
       before:"20", after:"25", reported:"5", unit:"percent" }});
     if (a.structuredContent.quote_status !== "wrong_passage" ||
