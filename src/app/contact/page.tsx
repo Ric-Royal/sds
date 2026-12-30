@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState, type FormEvent } from "react";
 import { CUSTOMER_PORTAL, OPERATIONS_ORIGIN } from "@/lib/operations";
@@ -60,12 +61,13 @@ function BriefFields({ initialInterest = "" }: { initialInterest?: string }) {
 
       <div>
         <label htmlFor="message" className="block text-sm font-medium text-foreground">
-          {isPilot ? "Which report would you like to check?" : "What decision, process, or risk needs to improve?"}
+          {isPilot ? "Which agent or report would you like to check?" : "What decision, process, or risk needs to improve?"}
         </label>
         {isPilot && (
           <p id="pilot-guidance" className="mt-2 text-sm text-neutral-600">
-            Describe your reporting process, any on-premises LLM and one calculation you check.
-            Leave out confidential figures and personal records.
+            Name the assistant or reporting process and one step you want to check.
+            Leave out private records, full prompts and credentials.{" "}
+            <Link href="/pressureml/privacy/" className="underline">PressureML privacy notice</Link>
           </p>
         )}
         <textarea
