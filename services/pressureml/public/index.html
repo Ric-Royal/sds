@@ -3,28 +3,88 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Check percentage changes and percentage points with PressureML Verify. Connect an MCP client to check calculations and quotations.">
+  <meta name="description" content="Check an AI answer, its citations and written explanation against selected passages. Open a PDF or text file on your device, or paste evidence.">
   <title>PressureML Verify | SDS</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
+  <script src="/review.js" defer></script>
 </head>
 <body>
   <header>
     <nav class="wrap" aria-label="Main">
       <a class="brand" href="https://datasds.org/" aria-label="SDS home"><span>S/</span>SDS</a>
-      <a href="#connect">Connect an agent</a>
+      <a href="#review">Review</a>
+      <a href="#changes">Calculator</a>
+      <a href="#connect">Connect AI</a>
       <a href="https://datasds.org/pressureml/">PressureML on SDS ↗</a>
     </nav>
   </header>
   <main>
     <section class="hero" aria-labelledby="name">
+      <div class="wrap mast">
+        <div>
+          <p class="label">SDS &nbsp; / &nbsp; Public preview</p>
+          <h1 id="name">PressureML <span>Verify</span></h1>
+          <p class="lead">Check an AI answer against its sources. See which claims, citations and explanations need a closer look.</p>
+        </div>
+        <button type="button" id="example" disabled>Load a worked example <span aria-hidden="true">↓</span></button>
+      </div>
+    </section>
+    <form class="wrap" id="review" autocomplete="off" spellcheck="false" aria-label="Review an AI answer">
+      <noscript>Turn on JavaScript to use the review tools. Your inputs stay on this page until you run a check.</noscript>
+      <div class="workspace">
+        <section aria-labelledby="answer-title">
+          <h2 id="answer-title"><span>01</span> AI answer</h2>
+          <label for="task">Original question or task</label>
+          <textarea id="task" required rows="2" placeholder="What was the assistant asked to do?"></textarea>
+          <label for="response">Answer to review</label>
+          <textarea id="response" required rows="6" placeholder="Paste the answer. Keep citations like [1] or [P2] next to the statements they support."></textarea>
+          <label for="justification">Written explanation <small>Optional</small></label>
+          <textarea id="justification" rows="2" placeholder="Paste the assistant’s stated evidence or assumptions."></textarea>
+          <p class="note">Use English. Split long answers into sections of up to 24 statements and six explanation sentences. The review only covers visible text.</p>
+        </section>
+        <section aria-labelledby="sources-title">
+          <h2 id="sources-title"><span>02</span> Source passages</h2>
+          <p class="note">Paste up to eight passages of 2,000 characters each, or select text from a document. Match each passage number to its citation.</p>
+          <div class="local-reader">
+            <label for="local-file">Open a PDF or TXT file on this device</label>
+            <input id="local-file" type="file" accept=".pdf,.txt,text/plain,application/pdf">
+            <p class="note" id="file-status" role="status">The file stays on this device. Use selectable text up to 20 MB. Scanned pages need transcription.</p>
+            <div id="preview" hidden>
+              <div class="copy">
+                <input type="search" id="term" aria-label="Find in document" placeholder="Find in document">
+                <button type="button" class="link" id="find">Find next</button>
+              </div>
+              <label for="document">Local preview · Highlight a passage</label>
+              <textarea id="document" readonly rows="8" wrap="soft"></textarea>
+              <div class="row">
+                <button id="select" class="link" type="button">Add selected text</button>
+                <button id="close-file" class="link" type="button">Close file</button>
+              </div>
+            </div>
+            <p role="status" class="note" id="selection-status"></p>
+          </div>
+          <div id="sources"></div>
+          <button id="add" type="button" class="link" disabled>+ Add passage</button>
+          <p class="note">Check extracted text against the original. Tables and page layouts can change. Links in your answer are never opened.</p>
+        </section>
+      </div>
+      <div class="submit-bar">
+        <label for="consent"><input id="consent" type="checkbox" required>
+          <span>I have permission to send this question, answer, explanation and selected passages to SDS for review. They contain no sensitive data. <a href="#handling">How data is handled</a></span>
+        </label>
+        <button type="submit" class="primary" id="run" disabled>Review answer →</button>
+        <button type="button" class="link" id="clear">Clear all</button>
+      </div>
+      <p id="progress" role="status"></p>
+    </form>
+    <section class="wrap" id="report" tabindex="-1" aria-label="Review findings" hidden></section>
+    <section class="local" id="changes" aria-labelledby="calc-title">
       <div class="wrap grid">
         <div>
-          <p class="label">Free tools &nbsp; / &nbsp; Hosted checks</p>
-          <h1 id="name">PressureML <span>Verify</span></h1>
-          <h2>Is that 5% or 5 percentage points?</h2>
-          <p class="lead">A rate that moves from 20% to 25% rises by 5 percentage points. Relative to its starting value, that’s a 25% increase.</p>
-          <p class="lead">Try the example with each unit, or enter your own figures.</p>
+          <p class="label">Calculator &nbsp; / &nbsp; Independent check</p>
+          <h2>Percent or percentage points?</h2>
+          <p>A rate that rises from 20% to 25% gains 5 percentage points. Its relative increase is 25%. Try each unit or enter your own figures.</p>
         </div>
         <form id="calculator" autocomplete="off" aria-labelledby="calc-title">
           <div class="row">
@@ -50,7 +110,7 @@
             <strong id="verdict"></strong>
             <span id="explanation"></span>
           </div>
-          <p class="note" id="sharing">Clicking “Check change” sends these figures and the unit to the SDS service on HostAfrica in South Africa. Keep sensitive information out of this form. <a href="https://datasds.org/pressureml/privacy/">Privacy notice</a></p>
+          <p class="note" id="sharing">Clicking “Check change” sends these figures and the unit to the SDS service on HostAfrica in South Africa. Keep sensitive information out of this form. <a href="#handling">Data and limits</a></p>
         </form>
       </div>
     </section>
@@ -66,33 +126,43 @@
         <p id="copy-status" class="note" role="status"></p>
         <button class="link" id="test-mcp" type="button" disabled>Test the MCP connection</button>
         <p id="test-status" class="note" role="status">Runs two built-in examples on this server. It does not send your form entries or connect an AI account.</p>
-        <p class="note">Using HTTP directly? POST a JSON object with <code>name</code> and <code>arguments</code> to <code>/v1/verify</code>. <a href="/v1/tools">View tool schemas</a>.</p>
+        <p class="note">Add this URL as a remote MCP server in ChatGPT developer mode or as a custom connector in Claude, where available. If you already use PressureML, refresh the tool list. Select the connection in a chat.</p>
+        <p class="note">Try asking “Use PressureML to review this draft and its stated reasons against the numbered sources. Show disputed claims before you give me the final answer.” Attach only material you can share.</p>
+        <p class="note">For direct API access, POST <code>name</code> and <code>arguments</code> as JSON to <code>/v1/verify</code>. <a href="/v1/tools">View tool schemas</a>.</p>
       </div>
       <div>
-        <h3>Two read-only tools</h3>
+        <h3>What the tools check</h3>
         <dl>
+          <dt><code>audit_response</code></dt>
+          <dd>Flag citation gaps, conflicting figures, weak explanations and potential overstatements in a visible answer.</dd>
+          <dt><code>assess_claim</code></dt>
+          <dd>Compare a single claim with the supplied passages. The reader can misinterpret evidence. Check its suggestions against the originals.</dd>
           <dt><code>check_quote</code></dt>
-          <dd>Find an exact quotation in supplied passages and check the cited passage number. A wording match cannot prove the claim is true.</dd>
+          <dd>Locate exact wording and check the cited passage number. Matching words alone cannot establish truth.</dd>
           <dt><code>check_change</code></dt>
-          <dd>Compare a reported change with the result calculated from two values. The tool cannot verify the original figures.</dd>
+          <dd>Recalculate a percentage change or difference in percentage points from two values.</dd>
         </dl>
-        <p class="note">MCP calls send the selected text or numbers to HostAfrica in South Africa. Use only material you can share. Exclude passwords, personal details and confidential records.</p>
       </div>
     </section>
-    <section class="local" aria-labelledby="local-title">
+    <section class="local" id="handling">
       <div class="wrap grid">
         <div>
-          <p class="label">On your device</p>
-          <h2 id="local-title">Keep the source in your browser.</h2>
-          <p>These tools on the SDS website process your text or PDF locally. They do not send its contents to the hosted checker.</p>
+          <p class="label">Data and limits</p>
+          <h2>Choose what to share.</h2>
+          <p>Opening a file reads it in your browser. Review sends the visible answer fields and numbered passages to SDS on HostAfrica in South Africa. A deeper check resends that claim and all selected passages. The calculator sends only figures and units.</p>
+          <p class="note">Use non-sensitive material only. Remove names and confidential details. Clear all removes the review inputs and results from this page. Connected assistants send the arguments they select under your account settings. Check their permissions before use.</p>
         </div>
-        <div class="links">
-          <a href="https://datasds.org/pressureml/#quote">Check a quotation <span aria-hidden="true">↗</span></a>
-          <a href="https://datasds.org/pressureml/#pdf">Check a PDF <span aria-hidden="true">↗</span></a>
+        <div>
+          <h3>You decide what to rely on.</h3>
+          <p class="note">A check starts when you or a connected assistant requests it. PressureML cannot see hidden reasoning, monitor other chats, authenticate sources or approve actions. Inspect the original evidence before making decisions.</p>
+          <div class="links">
+            <a href="https://datasds.org/pressureml/#pdf">Check PDF figures on this device <span aria-hidden="true">↗</span></a>
+            <a href="https://datasds.org/contact/">Contact SDS <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
       </div>
     </section>
   </main>
-  <footer class="wrap"><span>SDS · PressureML Verify</span><a href="https://datasds.org/pressureml/privacy/">Privacy</a><a href="https://datasds.org/pressureml/terms/">Terms</a></footer>
+  <footer class="wrap"><span>SDS · PressureML Verify</span><a href="#handling">Data and limits</a><a href="/pdf-license.txt">PDF.js licence</a><a href="#review">Back to review ↑</a></footer>
 </body>
 </html>

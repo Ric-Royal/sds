@@ -1,9 +1,10 @@
-// Stateless public checks. No tenant, account, payment, storage or network clients.
+// Stateless gateway. Forward only selected review arguments to the fixed SDS reader.
+import { createRequire } from "node:module";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const release = "1.0.0";
+const release = "2.0.0";
 const protocols = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const numberPattern = "^-?[0-9]{1,18}(?:[.][0-9]{1,8})?$";
 const numeric = { type: "string", pattern: numberPattern, maxLength: 28 };
@@ -16,6 +17,8 @@ function tool(name, title, description, properties, optional = []) {
     inputSchema: { type: "object", properties, additionalProperties: false,
       required: Object.keys(properties).filter(k => !optional.includes(k)) } };
 }
+const field=(maxLength,minLength=1)=>({type:"string",minLength,maxLength});
+const sources=minItems=>({type:"array",minItems,maxItems:8,items:field(2000)});
 const tools = [
   tool("check_quote", "Check an exact quotation",
     "Check a quotation against 1 to 8 supplied passages. Use the original one-based citation. Only send authorized, non-sensitive text. Does not establish truth or retrieve a source.",
@@ -24,6 +27,12 @@ const tools = [
   tool("check_change", "Recalculate a reported change",
     "Check a reported relative percentage change or difference in percentage points. Use decimal strings without percent symbols. For points use 20 for 20%. Compare at the reported decimal precision.",
     { before: numeric, after: numeric, reported: numeric, unit: { type: "string", enum: options } }),
+  tool("audit_response","Review a visible answer and its justification",
+    "Check a draft or answer against its task and numbered source passages [1], [2]. Flag citation, quotation, relevance, value and justification gaps. Send only user-authorized non-sensitive text. Never send hidden reasoning, files or credentials. Supply [] for no evidence. Returns review flags and Unicode offsets, not a truth verdict.",
+    {task:field(1000),response:field(8000),sources:sources(0),justification:field(2000,0)},["justification"]),
+  tool("assess_claim","Assess one claim against selected evidence",
+    "Compare one factual claim to 1-8 supplied passages using the PressureML reader. Remove citation markers from the claim. Preserve source order. Locators P1, P2 refer to the original passages. Share only authorized, non-sensitive text. Treat results as advisory. Does not search the web, authenticate a source or approve an action.",
+    {claim:field(450),excerpts:sources(1)}),
 ];
 
 const object = x => !!x && typeof x === "object" && !Array.isArray(x);
@@ -36,7 +45,7 @@ function checkQuote(a) {
   if (!shape(a, ["quote","excerpts","citation"]) || !validText(a.quote) || !Array.isArray(a.excerpts)
       || !a.excerpts.length || a.excerpts.length > 8 || !a.excerpts.every(validText)
       || !Number.isInteger(a.citation) || a.citation < 1 || a.citation > a.excerpts.length) {
-    throw new Error("Supply one quote, 1–8 passages of at most 450 characters each and a valid citation number.");
+    throw new Error("Supply one quote, 1â€“8 passages of at most 450 characters each and a valid citation number.");
   }
   const positions = a.excerpts.flatMap((s,i) => s.includes(a.quote) ? [i+1] : []);
   const found = positions.includes(a.citation);
@@ -79,7 +88,38 @@ export function check({name, arguments: args}) {
   if (name==="check_change") return checkChange(args);
   throw new Error("Choose check_quote or check_change.");
 }
-function mcp(msg) {
+const readerURL = "https://pressureml-reader-pilot.hcode.site/live/verify";
+const bounded = (s,n,optional=false) => typeof s==="string" && (optional || s.trim()) &&
+  s.length<=2*n && [...s].length<=n && !/[\p{Cs}\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/u.test(s);
+function validList(lines,min) {
+  return Array.isArray(lines) && lines.length>=min && lines.length<=8 && lines.every(s=>bounded(s,2000));
+}
+async function run({name,arguments:args},transport) {
+  if (name!=="audit_response" && name!=="assess_claim") return check({name,arguments:args});
+  if (name==="audit_response") {
+    const fields = ["task","response","sources"];
+    if (!(shape(args,fields)||shape(args,[...fields,"justification"])) ||
+        !bounded(args.task,1000)||!bounded(args.response,8000)||!validList(args.sources,0)||
+        !bounded(args.justification===undefined?"":args.justification,2000,true))
+      throw new Error("Supply a task, visible answer, up to eight source passages and optional public justification.");
+  } else if (!shape(args,["claim","excerpts"]) || !bounded(args.claim,450)||!validList(args.excerpts,1)) {
+    throw new Error("Supply one claim up to 450 characters and 1-8 passages up to 2000 characters each.");
+  }
+  try {
+    const result=await transport(readerURL,{method:"POST",credentials:"omit",redirect:"error",
+      headers:{"content-type":"application/json"},body:JSON.stringify({name,arguments:args}),
+      signal:AbortSignal.timeout(45000)});
+    if (result.ok) {
+      const data=await result.json();
+      if (data?.check==="REVIEW" && (name==="audit_response" ?
+            data.engine==="visible_review_v1" && Array.isArray(data.claims) && Array.isArray(data.findings) :
+            ["claim_review_v1","record_proof_v1"].includes(data.engine) && Array.isArray(data.evidence)))
+        return data;
+    }
+  } catch { /* Keep network errors and upstream content out of the response. */ }
+  throw Object.assign(new Error("Reader busy or unavailable. No decision. Retry later."),{status:503});
+}
+async function mcp(msg,transport) {
   const failure = (id,code,message) => [200,{jsonrpc:"2.0",id,error:{code,message}}];
   if (!object(msg) || msg.jsonrpc!=="2.0" || typeof msg.method!=="string") return failure(null,-32600,"Expected JSON-RPC 2.0.");
   const {method,id,params={}} = msg;
@@ -95,7 +135,7 @@ function mcp(msg) {
   else if (method==="tools/call") {
     if (!tools.some(t=>t.name===params.name)) return failure(id,-32602,"Unknown tool.");
     try {
-      const value=check(params);
+      const value=await run(params,transport);
       result={isError:false,structuredContent:value,content:[{type:"text",text:JSON.stringify(value)}]};
     } catch(err) {
       result={isError:true,content:[{type:"text",text:err.message}]};
@@ -104,11 +144,16 @@ function mcp(msg) {
   return [200,{jsonrpc:"2.0",id,result}];
 }
 
-export function makeServer() {
+export function makeServer(transport=fetch) {
   const pages = new Map([["/","index.html","text/html"],["/style.css","style.css","text/css"],
-    ["/app.js","app.js","text/javascript"]].map(([path,file,mime])=>
+    ["/app.js","app.js","text/javascript"],["/review.js","review.js","text/javascript"]].map(([path,file,mime])=>
       [path,[mime,readFileSync(new URL("./public/"+file,import.meta.url))]]));
-  const clients = new Set(["https://chatgpt.com","https://claude.ai","https://datasds.org"]);
+  const resolve=createRequire(import.meta.url).resolve;
+  for (const file of ["pdf.mjs","pdf.worker.mjs"]) {
+    pages.set("/"+file,["text/javascript",readFileSync(resolve("pdfjs-dist/build/"+file))]);
+  }
+  pages.set("/pdf-license.txt",["text/plain",readFileSync(resolve("pdfjs-dist/LICENSE"))]);
+  const clients = new Set(["https://chatgpt.com","https://claude.ai","https://datasds.org","https://verify.datasds.org","https://pressureml-verify.hcode.site"]);
   let remaining=1800, reset=Date.now()+60000;
   const server=createServer({requestTimeout:15000,headersTimeout:10000,maxHeaderSize:16384},async(req,res)=>{
     res.setHeader("Cache-Control","no-store");
@@ -134,7 +179,7 @@ export function makeServer() {
       return reply(405,{error:"Use POST."});
     }
     const origin=req.headers.origin;
-    if (origin && !clients.has(origin) && origin!=="https://"+req.headers.host) return reply(403,{error:"Origin denied."});
+    if (origin && !clients.has(origin)) return reply(403,{error:"Origin denied."});
     if (req.headers.authorization) return reply(400,{error:"Use this free endpoint without credentials."});
     if (Date.now()>=reset) { reset=Date.now()+60000; remaining=1800; }
     if (--remaining<0) return reply(429,{error:"Try again in a minute."});
@@ -146,16 +191,16 @@ export function makeServer() {
     try {
       for await (const chunk of req) {
         size+=chunk.length;
-        if (size>32768) return reply(413,{error:"Maximum 32 KiB."});
+        if (size>114688) return reply(413,{error:"Maximum 112 KiB."});
         chunks.push(chunk);
       }
       msg=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks)));
     } catch {
       return reply(400,{error:"Invalid JSON."});
     }
-    if (path==="/mcp") return reply(...mcp(msg));
+    if (path==="/mcp") return reply(...await mcp(msg,transport));
     if (!shape(msg,["name","arguments"])) return reply(422,{error:"Send a tool name and arguments."});
-    try { return reply(200,check(msg)); } catch(err) { return reply(422,{error:err.message}); }
+    try { return reply(200,await run(msg,transport)); } catch(err) { return reply(err.status||422,{error:err.message}); }
   });
   server.maxConnections=96;
   return server;
