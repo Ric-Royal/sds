@@ -130,15 +130,19 @@ export default function Home() {
 
       <section className="border-b border-neutral-300 bg-neutral-50 py-14">
         <div className="mx-auto grid max-w-[1440px] gap-8 px-5 lg:grid-cols-3 lg:px-8">
-          <Link href="/pressureml" className="group border-t border-jungle pt-6">
-            <p className="font-mono text-xs uppercase tracking-wider text-jungle">Product / PDF checker</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight group-hover:text-jungle">
-              PressureML Verify <span aria-hidden>↗</span>
-            </h2>
+          <div className="border-t border-jungle pt-6">
+            <p className="font-mono text-xs uppercase tracking-wider text-jungle">Product / Evidence checks</p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight">PressureML Verify</h2>
             <p className="mt-4 text-sm leading-relaxed text-neutral-600">
-              Spot conflicting figures in a PDF and download the review. Explore private checks for reports drafted by your local LLM.
+              Check an AI answer, its citations and written explanation against the passages you select.
             </p>
-          </Link>
+            <div className="mt-5 flex flex-wrap items-center gap-5 text-sm font-semibold">
+              <a href="https://verify.datasds.org/" className="bg-jungle px-4 py-3 text-white hover:bg-slate-dark">
+                Open Verify <span aria-hidden>↗</span>
+              </a>
+              <Link href="/pressureml/#pdf" className="text-jungle hover:underline">Check a PDF on this device →</Link>
+            </div>
+          </div>
           <Link href="/managed-analytics" className="group border-t border-jungle pt-6"><p className="font-mono text-xs uppercase tracking-wider text-jungle">Recurring service</p><h2 className="mt-3 text-3xl font-semibold tracking-tight group-hover:text-jungle">Managed Analytics ↗</h2><p className="mt-4 text-sm leading-relaxed text-neutral-600">Connected data, maintained reporting, quality monitoring and an ongoing analyst function. Scoped to your monthly workload.</p></Link>
           <Link href="/institutional-data-platforms" className="group border-t border-jungle pt-6"><p className="font-mono text-xs uppercase tracking-wider text-jungle">Implementation & operations</p><h2 className="mt-3 text-3xl font-semibold tracking-tight group-hover:text-jungle">Institutional Data Platforms ↗</h2><p className="mt-4 text-sm leading-relaxed text-neutral-600">Multi-system data infrastructure, applications, GIS, migration and training. A delivery team and quotation matched to your mandate.</p></Link>
         </div>

@@ -8,7 +8,8 @@ const footerLinks = {
     { href: "/work", label: "Our Work" },
   ],
   "Products & resources": [
-    { href: "/pressureml", label: "PressureML Verify" },
+    { href: "https://verify.datasds.org/", label: "Open PressureML Verify ↗" },
+    { href: "/pressureml", label: "PressureML PDF checker" },
     { href: "/insights", label: "Insights" },
     { href: "/contact", label: "Contact" },
   ],

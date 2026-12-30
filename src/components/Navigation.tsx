@@ -36,7 +36,7 @@ export default function Navigation() {
           </span>
         </Link>
 
-        <div className="hidden items-center gap-4 lg:flex xl:gap-6">
+        <div className="hidden items-center gap-3 lg:flex xl:gap-5">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -51,6 +51,14 @@ export default function Navigation() {
             </Link>
           ))}
         </div>
+
+        <a
+          href="https://verify.datasds.org/"
+          aria-label="Open PressureML Verify"
+          className="whitespace-nowrap bg-jungle px-2 py-3 text-xs font-semibold text-white hover:bg-slate-dark sm:px-3"
+        >
+          Open <span className="hidden sm:inline lg:hidden 2xl:inline">PressureML </span>Verify <span aria-hidden>↗</span>
+        </a>
 
         <Link
           href="/contact"

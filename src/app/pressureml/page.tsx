@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PdfChecker from "./PdfChecker";
 import ReviewReceipt from "./ReviewReceipt";
-const title = "PressureML Verify | PDF and on-premises report checks";
+const title = "PressureML Verify | Check AI answers and PDF figures";
 const description =
-  "Check PDF totals and spot conflicting figures in your browser. Download a review or discuss a private pilot alongside your local LLM.";
+  "Review claims, citations and explanations from ChatGPT or Claude against selected evidence, or check PDF figures in your browser.";
 const pilotLink = "/contact/?interest=pressureml#brief";
 const shareImage = "/pressureml-verify.png";
 
@@ -24,6 +24,10 @@ export const metadata: Metadata = {
 };
 
 const questions = [
+  [
+    "Can PressureML check a ChatGPT or Claude answer?",
+    "Paste the answer and numbered sources into Verify, or connect your assistant and ask it to review the draft before replying. The hosted tools check selected text, quotations and percentage changes. Use only material you can share. Keep confidential documents offline. PressureML only sees what you submit. It cannot monitor other chats or read hidden reasoning.",
+  ],
   [
     "Who chooses the formula and writes the code?",
     "SDS writes each calculation once. The browser uses rules to recognise patterns, such as a Total row under an aligned column. For a percentage change, it subtracts the starting value from the final value, divides by the starting value and multiplies by 100. Nobody writes a script for your PDF.",
@@ -53,26 +57,30 @@ export default function PressureMLPage() {
         <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 py-12 sm:py-20 lg:grid-cols-[1.06fr_1fr] lg:gap-16 lg:px-8 lg:py-24">
           <div className="min-w-0">
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-signal">
-              Document review &nbsp; / &nbsp; Public beta
+              AI answers &amp; documents &nbsp; / &nbsp; Public beta
             </p>
             <h1 className="mt-6 text-[clamp(3rem,14vw,6.8rem)] font-semibold leading-[0.9] tracking-[-0.06em] lg:text-[clamp(4rem,7.5vw,6.8rem)]">
               PressureML <span className="block text-signal">Verify</span>
             </h1>
             <p className="mt-7 max-w-lg text-2xl font-semibold leading-tight tracking-tight text-balance sm:text-3xl">
-              Catch conflicting figures before you publish.
+              Check the evidence behind an AI answer.
             </p>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-neutral-300 sm:text-lg">
-              Choose a PDF to check selected totals, percentage changes and repeated figures. Download a
-              report with page references and the calculations behind each finding.
+              Compare claims, citations and explanations with selected passages. Use only non-sensitive
+              data with the public tools. The PDF checker on this page runs on your device.
             </p>
-            <a
-              href="#on-premises"
-              className="mt-7 inline-block border-b border-signal pb-1 text-sm font-semibold text-signal"
-            >
-              Explore an on-premises LLM pilot ↓
-            </a>
+            <div className="mt-7 flex flex-wrap items-center gap-5 text-sm font-semibold">
+              <a href="https://verify.datasds.org/" className="bg-signal px-5 py-3 text-slate-dark hover:bg-white">
+                Open PressureML Verify <span aria-hidden>↗</span>
+              </a>
+              <a href="#on-premises" className="border-b border-signal pb-1 text-signal">
+                Explore a private pilot ↓
+              </a>
+            </div>
           </div>
-          <PdfChecker />
+          <div id="pdf" className="min-w-0 scroll-mt-20">
+            <PdfChecker />
+          </div>
         </div>
       </section>
       <section className="border-b border-neutral-300 bg-neutral-50">
